@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🎾 Court Scorecard</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card-bg: #1e293b;
+      --accent: #84cc16;
+      --accent-hover: #a3e635;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #0f172a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 12px; display: flex; flex-direction: column; min-height: 100vh; }
+    .header { text-align: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .header h1 { font-size: 17px; font-weight: 700; color: var(--accent); display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .header .subtitle { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .rules-card {
+      background: rgba(132, 204, 22, 0.08);
+      border: 1px solid rgba(132, 204, 22, 0.25);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: #d9f99d;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .table-container {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 8px 2px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    th.player-th { text-align: left; padding-left: 6px; }
+    td { padding: 8px 2px; text-align: center; border-bottom: 1px solid rgba(51, 65, 85, 0.4); }
+    td.player-name {
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      padding-left: 6px;
+      max-width: 110px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .score-input {
+      width: 42px;
+      height: 38px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: all 0.2s;
+      -webkit-appearance: none;
+      margin: 0 auto;
+    }
+    .score-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(132, 204, 22, 0.3);
+      background: #020617;
+    }
+    .val-banner {
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      display: none;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .val-banner.error { background: #450a0a; border: 1px solid #991b1b; color: #fca5a5; display: block; }
+    .val-banner.valid { background: #052e16; border: 1px solid #166534; color: #86efac; display: block; }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .btn-clear {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.2s;
+      flex: 1;
+    }
+    .btn-clear:hover { background: #475569; }
+    .btn-clear:active { transform: scale(0.98); }
+    .btn-save {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s;
+      flex: 2;
+    }
+    .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-save:active:not(:disabled) { transform: scale(0.98); }
+    .status-msg { text-align: center; margin-top: 8px; font-size: 12px; font-weight: 500; min-height: 18px; }
+    .card-msg { background: #1e293b; border: 1px solid var(--border); border-radius: 8px; padding: 16px; color: var(--text-muted); text-align: center; font-size: 13px; margin: auto 0; }
+    .error-card { background: #450a0a; border: 1px solid #7f1d1d; border-radius: 8px; padding: 12px; color: #fca5a5; text-align: center; font-size: 13px; }
+    .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid rgba(255,255,255,.2); border-radius: 50%; border-top-color: var(--accent); animation: spin 1s ease-in-out infinite; margin-bottom: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1 id="courtTitle">🎾 Court Scorecard</h1>
+    <div class="subtitle" id="matchDate">Match Score Entry</div>
+  </div>
+  <div class="rules-card">ℹ️ <b>Tennis Scoring Rules</b>:<br>• <b>Sets 1 & 2</b>: Standard tennis score (e.g. 6-4, 6-2, 7-5, 7-6).<br>• <b>Set 3</b>: Standard tennis score, 1-0 tiebreak, or leave blank if not played.<br>• In doubles, exactly 2 players share winning score and 2 share losing score.</div>
+  
+  <div id="contentArea">
+    <div class="card-msg" id="loadingCard">
+      <div class="spinner"></div>
+      <div>Loading match details from Google Sheets…</div>
+    </div>
+  </div>
+
+  <script>
+    var tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    var urlParams = new URLSearchParams(window.location.search);
+    var telegramId = urlParams.get("tid") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? String(tg.initDataUnsafe.user.id) : "");
+    var defaultApiUrl = "https://script.google.com/macros/s/AKfycbwzOVu9yE8OiqAOyiRtujF55IvL9dGj3DoLAXCDNTvNXOs7BUBmB-HmN7i20sarB3P0/exec";
+    var scriptUrl = urlParams.get("api") || defaultApiUrl;
+    var match = null;
+
+    if (!telegramId) {
+      document.getElementById("contentArea").innerHTML = '<div class="error-card">⚠️ No Telegram user ID found. Please open this scorecard via the bot in Telegram.</div>';
+    } else {
+      loadMatchData();
+    }
+
+    function loadMatchData() {
+      fetch(scriptUrl, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "scores_lookup",
+          telegram_id: telegramId
+        })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data && data.ok) {
+          match = data;
+          renderScorecard(data);
+        } else {
+          document.getElementById("contentArea").innerHTML = '<div class="error-card">⚠️ ' + (data ? data.error : "Could not find match records.") + '</div>';
+        }
+      })
+      .catch(function(err) {
+        document.getElementById("contentArea").innerHTML = '<div class="error-card">❌ Network error connecting to Google Sheets: ' + err.message + '</div>';
+      });
+    }
+
+    function renderScorecard(data) {
+      document.getElementById("courtTitle").innerText = "🎾 Court " + data.court + " Scorecard";
+      document.getElementById("matchDate").innerText = "Match Date: " + data.date;
+
+      var html = '<div class="table-container">' +
+        '<table>' +
+        '<thead>' +
+        '<tr>' +
+        '<th class="player-th">Player</th>' +
+        '<th>Set 1</th>' +
+        '<th>Set 2</th>' +
+        '<th>Set 3 (TB)</th>' +
+        '</tr>' +
+        '</thead>' +
+        '<tbody id="playerTableBody"></tbody>' +
+        '</table>' +
+        '</div>' +
+        '<div class="val-banner" id="valBanner"></div>' +
+        '<div class="btn-group">' +
+        '<button type="button" class="btn-clear" onclick="clearAllScores()">🗑 Clear</button>' +
+        '<button type="button" class="btn-save" id="saveBtn" onclick="saveScores()">💾 Save All Scores</button>' +
+        '</div>' +
+        '<div class="status-msg" id="statusMsg"></div>';
+
+      document.getElementById("contentArea").innerHTML = html;
+
+      var tbody = document.getElementById("playerTableBody");
+      data.players.forEach(function(p, idx) {
+        var tr = document.createElement("tr");
+        var displayName = p.nickname || p.telegramName || ("Player " + (idx+1));
+
+        var cells = '<td class="player-name">' + displayName + '</td>';
+        [1, 2, 3].forEach(function(s) {
+          var val = (p["set" + s] != null ? p["set" + s] : "");
+          cells += '<td>' +
+            '<input type="number" inputmode="numeric" min="0" max="99" class="score-input" data-idx="' + idx + '" data-set="' + s + '" value="' + val + '" oninput="validateAllScores()" onclick="this.select()">' +
+            '</td>';
+        });
+        tr.innerHTML = cells;
+        tbody.appendChild(tr);
+      });
+
+      validateAllScores();
+    }
+
+    function validateSetScores(setNum) {
+      var inputs = document.querySelectorAll('.score-input[data-set="' + setNum + '"]');
+      var numPlayers = inputs.length;
+      var scores = [];
+      var filledCount = 0;
+
+      inputs.forEach(function(inp) {
+        var val = inp.value.trim();
+        if (val !== "") {
+          scores.push(parseInt(val, 10));
+          filledCount++;
+        }
+      });
+
+      if (setNum === 3 && filledCount === 0) {
+        return { valid: true, optional: true };
+      }
+
+      if (filledCount < numPlayers) {
+        return { valid: false, msg: "Set " + setNum + ": Please enter scores for all " + numPlayers + " players." };
+      }
+
+      var counts = {};
+      scores.forEach(function(s) {
+        counts[s] = (counts[s] || 0) + 1;
+      });
+
+      var uniqueScores = Object.keys(counts).map(Number);
+
+      if (numPlayers === 4) {
+        if (uniqueScores.length === 1) {
+          return { valid: false, msg: "Set " + setNum + ": Scores cannot be tied (" + uniqueScores[0] + "-" + uniqueScores[0] + ")." };
+        }
+        if (uniqueScores.length !== 2 || counts[uniqueScores[0]] !== 2 || counts[uniqueScores[1]] !== 2) {
+          return { valid: false, msg: "Set " + setNum + ": In doubles, exactly 2 players must share one score and 2 players share the other." };
+        }
+
+        var win = Math.max(uniqueScores[0], uniqueScores[1]);
+        var lose = Math.min(uniqueScores[0], uniqueScores[1]);
+
+        var isStandard = (win === 6 && lose <= 4) || (win === 7 && (lose === 5 || lose === 6));
+
+        if (setNum === 1 || setNum === 2) {
+          if (!isStandard) {
+            return { valid: false, msg: "Set " + setNum + ": " + win + "-" + lose + " is not a standard tennis set score (e.g. 6-0 to 6-4, 7-5, 7-6)." };
+          }
+        } else if (setNum === 3) {
+          var isOneZero = (win === 1 && lose === 0);
+          if (!isStandard && !isOneZero) {
+            return { valid: false, msg: "Set 3: " + win + "-" + lose + " is invalid. Allowed: standard tennis score (6-0 to 6-4, 7-5, 7-6) or 1-0 tiebreak." };
+          }
+        }
+      }
+
+      return { valid: true };
+    }
+
+    function validateAllScores() {
+      var banner = document.getElementById("valBanner");
+      var saveBtn = document.getElementById("saveBtn");
+      if (!banner || !saveBtn) return true;
+
+      var errors = [];
+      [1, 2, 3].forEach(function(s) {
+        var res = validateSetScores(s);
+        if (!res.valid) {
+          errors.push(res.msg);
+        }
+      });
+
+      if (errors.length > 0) {
+        banner.className = "val-banner error";
+        banner.innerHTML = "⚠️ " + errors.join("<br>⚠️ ");
+        saveBtn.disabled = true;
+        return false;
+      } else {
+        banner.className = "val-banner valid";
+        banner.innerHTML = "✅ All set scores are valid!";
+        saveBtn.disabled = false;
+        return true;
+      }
+    }
+
+    function clearAllScores() {
+      var inputs = document.querySelectorAll(".score-input");
+      inputs.forEach(function(inp) {
+        inp.value = "";
+      });
+      var status = document.getElementById("statusMsg");
+      if (status) status.innerText = "";
+      validateAllScores();
+    }
+
+    function saveScores() {
+      if (!validateAllScores()) return;
+      var btn = document.getElementById("saveBtn");
+      var status = document.getElementById("statusMsg");
+      btn.disabled = true;
+      btn.innerText = "⏳ Saving…";
+      status.innerText = "";
+
+      var inputs = document.querySelectorAll(".score-input");
+      inputs.forEach(function(inp) {
+        var idx = parseInt(inp.getAttribute("data-idx"));
+        var setNum = inp.getAttribute("data-set");
+        var val = inp.value.trim() === "" ? null : parseInt(inp.value, 10);
+        match.players[idx]["set" + setNum] = val;
+      });
+
+      var payload = {
+        action: "scores_save",
+        date: match.date,
+        court: match.court,
+        players: match.players
+      };
+
+      fetch(scriptUrl, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data && data.ok) {
+          status.style.color = "#84cc16";
+          status.innerText = "✅ Saved successfully!";
+          btn.innerText = "✅ Saved!";
+          if (tg && tg.sendData) {
+            try { tg.sendData(JSON.stringify(payload)); } catch(e) {}
+          }
+          setTimeout(function() {
+            if (tg) tg.close();
+          }, 1200);
+        } else {
+          status.style.color = "#f87171";
+          status.innerText = "❌ " + (data ? data.error : "Failed to save");
+          btn.disabled = false;
+          btn.innerText = "💾 Save All Scores";
+        }
+      })
+      .catch(function(err) {
+        status.style.color = "#f87171";
+        status.innerText = "❌ Error: " + err.message;
+        btn.disabled = false;
+        btn.innerText = "💾 Save All Scores";
+      });
+    }
+  </script>
+</body>
+</html>

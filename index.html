@@ -139,14 +139,30 @@
     .error-card { background: #450a0a; border: 1px solid #7f1d1d; border-radius: 8px; padding: 12px; color: #fca5a5; text-align: center; font-size: 13px; }
     .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid rgba(255,255,255,.2); border-radius: 50%; border-top-color: var(--accent); animation: spin 1s ease-in-out infinite; margin-bottom: 8px; }
     @keyframes spin { to { transform: rotate(360deg); } }
+    .match-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
   </style>
 </head>
 <body>
   <div class="header">
     <h1 id="courtTitle">🎾 Court Scorecard</h1>
     <div class="subtitle" id="matchDate">Match Score Entry</div>
+    <div id="matchTypeBadge" class="match-badge">🏆 Match Type: Assessing…</div>
   </div>
-  <div class="rules-card">ℹ️ <b>Tennis Scoring Rules</b>:<br>• <b>Sets 1 & 2</b>: Standard tennis score (e.g. 6-4, 6-2, 7-5, 7-6).<br>• <b>Set 3</b>: Standard tennis score, 1-0 tiebreak, or leave blank if not played.<br>• In doubles, exactly 2 players share winning score and 2 share losing score.</div>
+  <div class="rules-card">ℹ️ <b>Tennis Scoring Rules</b>:<br>• <b>Sets 1 & 2</b>: Standard tennis score (e.g. 6-4, 6-2, 7-5, 7-6).<br>• <b>Set 3</b>: Standard tennis score, 1-0 tiebreak, or leave blank if not played.<br>• In doubles, exactly 2 players share winning score and 2 share losing score.<br>• <b>Match Type</b>: Auto-detected (Men's Doubles, Women's Doubles, Mixed, or Round Robin).</div>
   
   <div id="contentArea">
     <div class="card-msg" id="loadingCard">
@@ -164,7 +180,7 @@
 
     var urlParams = new URLSearchParams(window.location.search);
     var telegramId = urlParams.get("tid") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? String(tg.initDataUnsafe.user.id) : "");
-    var defaultApiUrl = "https://script.google.com/macros/s/AKfycbwzOVu9yE8OiqAOyiRtujF55IvL9dGj3DoLAXCDNTvNXOs7BUBmB-HmN7i20sarB3P0/exec";
+    var defaultApiUrl = "https://script.google.com/macros/s/AKfycbywLD6hImjAJHou5ZBdj5Se1zLyFOCK7WleXyZ9yWpSYwo0rhlMlw-z8oEvoqU9uIQ/exec";
     var scriptUrl = urlParams.get("api") || defaultApiUrl;
     var match = null;
 
@@ -172,6 +188,63 @@
       document.getElementById("contentArea").innerHTML = '<div class="error-card">⚠️ No Telegram user ID found. Please open this scorecard via the bot in Telegram.</div>';
     } else {
       loadMatchData();
+    }
+
+    function assessMatchType(players) {
+      if (!players || players.length < 4) return "Men's Doubles";
+
+      var setPartnerships = [];
+      for (var s = 1; s <= 3; s++) {
+        var scoresWithIdx = [];
+        for (var i = 0; i < players.length; i++) {
+          var scoreVal = players[i]["set" + s];
+          if (scoreVal != null && scoreVal !== "") {
+            scoresWithIdx.push({ idx: i, score: Number(scoreVal) });
+          }
+        }
+
+        if (scoresWithIdx.length === 4) {
+          var scoreGroups = {};
+          scoresWithIdx.forEach(function(item) {
+            if (!scoreGroups[item.score]) scoreGroups[item.score] = [];
+            scoreGroups[item.score].push(item.idx);
+          });
+
+          var groupKeys = Object.keys(scoreGroups);
+          if (groupKeys.length === 2 && scoreGroups[groupKeys[0]].length === 2 && scoreGroups[groupKeys[1]].length === 2) {
+            var pair1 = scoreGroups[groupKeys[0]].slice().sort().join("-");
+            var pair2 = scoreGroups[groupKeys[1]].slice().sort().join("-");
+            var matchPairing = [pair1, pair2].sort().join(" vs ");
+            setPartnerships.push(matchPairing);
+          }
+        }
+      }
+
+      if (setPartnerships.length >= 2) {
+        var firstSetPairing = setPartnerships[0];
+        for (var k = 1; k < setPartnerships.length; k++) {
+          if (setPartnerships[k] !== firstSetPairing) {
+            return "Round Robin";
+          }
+        }
+      }
+
+      var maleCount = 0;
+      var femaleCount = 0;
+      players.forEach(function(p) {
+        var g = String(p.gender || "").trim().toUpperCase();
+        if (g === "M" || g === "MALE" || g === "MEN" || g === "MAN" || g === "BOY") {
+          maleCount++;
+        } else if (g === "F" || g === "FEMALE" || g === "WOMEN" || g === "WOMAN" || g === "GIRL" || g === "W") {
+          femaleCount++;
+        }
+      });
+
+      if (maleCount === 4) return "Men's Doubles";
+      if (femaleCount === 4) return "Women's Doubles";
+      if (maleCount >= 1 && femaleCount >= 1) return "Mixed";
+
+      return "Men's Doubles";
     }
 
     function loadMatchData() {
@@ -197,7 +270,7 @@
     }
 
     function renderScorecard(data) {
-      document.getElementById("courtTitle").innerText = "🎾 Court " + data.court + " Scorecard";
+      document.getElementById("courtTitle").innerText = "🎾 Court Scorecard";
       document.getElementById("matchDate").innerText = "Match Date: " + data.date;
 
       var html = '<div class="table-container">' +
@@ -218,7 +291,8 @@
         '<button type="button" class="btn-clear" onclick="clearAllScores()">🗑 Clear</button>' +
         '<button type="button" class="btn-save" id="saveBtn" onclick="saveScores()">💾 Save All Scores</button>' +
         '</div>' +
-        '<div class="status-msg" id="statusMsg"></div>';
+        '<div class="status-msg" id="statusMsg"></div>' +
+        '<div style="text-align:center; margin-top:14px;"><a href="https://tinyurl.com/22w22fou" target="_blank" style="color:var(--accent); font-size:12px; text-decoration:none; font-weight:600;">📊 View Live Individual Standings ↗</a></div>';
 
       document.getElementById("contentArea").innerHTML = html;
 
@@ -301,7 +375,22 @@
     function validateAllScores() {
       var banner = document.getElementById("valBanner");
       var saveBtn = document.getElementById("saveBtn");
+      var badge = document.getElementById("matchTypeBadge");
       if (!banner || !saveBtn) return true;
+
+      // Update live match type assessment
+      if (match && match.players) {
+        var tempPlayers = JSON.parse(JSON.stringify(match.players));
+        var inputs = document.querySelectorAll(".score-input");
+        inputs.forEach(function(inp) {
+          var idx = parseInt(inp.getAttribute("data-idx"));
+          var setNum = inp.getAttribute("data-set");
+          var val = inp.value.trim() === "" ? null : parseInt(inp.value, 10);
+          if (tempPlayers[idx]) tempPlayers[idx]["set" + setNum] = val;
+        });
+        var assessed = assessMatchType(tempPlayers);
+        if (badge) badge.innerText = "🏆 Match Type: " + assessed;
+      }
 
       var errors = [];
       [1, 2, 3].forEach(function(s) {

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -16,11 +17,46 @@
       --border: #334155;
       --input-bg: #0f172a;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 12px; display: flex; flex-direction: column; min-height: 100vh; }
-    .header { text-align: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-    .header h1 { font-size: 17px; font-weight: 700; color: var(--accent); display: flex; align-items: center; justify-content: center; gap: 6px; }
-    .header .subtitle { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .header .subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
     .rules-card {
       background: rgba(132, 204, 22, 0.08);
       border: 1px solid rgba(132, 204, 22, 0.25);
@@ -31,6 +67,7 @@
       margin-bottom: 12px;
       line-height: 1.4;
     }
+
     .table-container {
       background: var(--card-bg);
       border-radius: 10px;
@@ -40,7 +77,12 @@
       margin-bottom: 12px;
       overflow-x: auto;
     }
-    table { width: 100%; border-collapse: collapse; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
     th {
       font-size: 11px;
       color: var(--text-muted);
@@ -50,8 +92,18 @@
       text-align: center;
       border-bottom: 1px solid var(--border);
     }
-    th.player-th { text-align: left; padding-left: 6px; }
-    td { padding: 8px 2px; text-align: center; border-bottom: 1px solid rgba(51, 65, 85, 0.4); }
+
+    th.player-th {
+      text-align: left;
+      padding-left: 6px;
+    }
+
+    td {
+      padding: 8px 2px;
+      text-align: center;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+    }
+
     td.player-name {
       text-align: left;
       font-weight: 600;
@@ -62,6 +114,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .score-input {
       width: 42px;
       height: 38px;
@@ -77,11 +130,13 @@
       -webkit-appearance: none;
       margin: 0 auto;
     }
+
     .score-input:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(132, 204, 22, 0.3);
       background: #020617;
     }
+
     .val-banner {
       border-radius: 8px;
       padding: 8px 10px;
@@ -91,13 +146,27 @@
       font-weight: 500;
       line-height: 1.4;
     }
-    .val-banner.error { background: #450a0a; border: 1px solid #991b1b; color: #fca5a5; display: block; }
-    .val-banner.valid { background: #052e16; border: 1px solid #166534; color: #86efac; display: block; }
+
+    .val-banner.error {
+      background: #450a0a;
+      border: 1px solid #991b1b;
+      color: #fca5a5;
+      display: block;
+    }
+
+    .val-banner.valid {
+      background: #052e16;
+      border: 1px solid #166534;
+      color: #86efac;
+      display: block;
+    }
+
     .btn-group {
       display: flex;
       gap: 8px;
       margin-top: auto;
     }
+
     .btn-clear {
       background: #334155;
       color: #f8fafc;
@@ -114,8 +183,15 @@
       transition: background 0.2s;
       flex: 1;
     }
-    .btn-clear:hover { background: #475569; }
-    .btn-clear:active { transform: scale(0.98); }
+
+    .btn-clear:hover {
+      background: #475569;
+    }
+
+    .btn-clear:active {
+      transform: scale(0.98);
+    }
+
     .btn-save {
       background: var(--accent);
       color: #0f172a;
@@ -132,13 +208,108 @@
       transition: background 0.2s, transform 0.1s;
       flex: 2;
     }
-    .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-save:active:not(:disabled) { transform: scale(0.98); }
-    .status-msg { text-align: center; margin-top: 8px; font-size: 12px; font-weight: 500; min-height: 18px; }
-    .card-msg { background: #1e293b; border: 1px solid var(--border); border-radius: 8px; padding: 16px; color: var(--text-muted); text-align: center; font-size: 13px; margin: auto 0; }
-    .error-card { background: #450a0a; border: 1px solid #7f1d1d; border-radius: 8px; padding: 12px; color: #fca5a5; text-align: center; font-size: 13px; }
-    .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid rgba(255,255,255,.2); border-radius: 50%; border-top-color: var(--accent); animation: spin 1s ease-in-out infinite; margin-bottom: 8px; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .btn-save:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-save:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .status-msg {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      min-height: 18px;
+    }
+
+    .standings-footer {
+      margin-top: 18px;
+      padding: 12px 10px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .standings-footer-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+
+    .standings-links {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .standings-pill {
+      background: #0f172a;
+      color: var(--accent);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .standings-pill:hover {
+      background: #334155;
+      border-color: var(--accent);
+    }
+
+    .standings-pill:active {
+      transform: scale(0.97);
+    }
+
+    .card-msg {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      color: var(--text-muted);
+      text-align: center;
+      font-size: 13px;
+      margin: auto 0;
+    }
+
+    .error-card {
+      background: #450a0a;
+      border: 1px solid #7f1d1d;
+      border-radius: 8px;
+      padding: 12px;
+      color: #fca5a5;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(255, 255, 255, .2);
+      border-radius: 50%;
+      border-top-color: var(--accent);
+      animation: spin 1s ease-in-out infinite;
+      margin-bottom: 8px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
     .match-badge {
       display: inline-flex;
       align-items: center;
@@ -154,6 +325,7 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
+
     .balls-section {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -162,6 +334,7 @@
       margin-bottom: 12px;
       box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
     }
+
     .balls-title {
       font-size: 12px;
       font-weight: 600;
@@ -171,11 +344,13 @@
       align-items: center;
       gap: 6px;
     }
+
     .balls-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
+
     .ball-chip {
       background: var(--input-bg);
       border: 1.5px solid var(--border);
@@ -192,10 +367,12 @@
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
+
     .ball-chip:hover {
       border-color: #64748b;
       color: #fff;
     }
+
     .ball-chip.selected {
       background: rgba(132, 204, 22, 0.16);
       border-color: var(--accent);
@@ -204,14 +381,18 @@
     }
   </style>
 </head>
+
 <body>
   <div class="header">
     <h1 id="courtTitle">🎾 Court Scorecard</h1>
     <div class="subtitle" id="matchDate">Match Score Entry</div>
     <div id="matchTypeBadge" class="match-badge">🏆 Match Type: Assessing…</div>
   </div>
-  <div class="rules-card">ℹ️ <b>Tennis Scoring Rules</b>:<br>• <b>Sets 1 & 2</b>: Standard tennis score (e.g. 6-4, 6-2, 7-5, 7-6).<br>• <b>Set 3</b>: Standard tennis score, 1-0 tiebreak, or leave blank if not played.<br>• In doubles, exactly 2 players share winning score and 2 share losing score.<br>• <b>Match Type</b>: Auto-detected (Men's Doubles, Women's Doubles, Mixed, or Round Robin).</div>
-  
+  <div class="rules-card">ℹ️ <b>Tennis Scoring Rules</b>:<br>• <b>Sets 1 & 2</b>: Standard tennis score (e.g. 6-4, 6-2,
+    7-5, 7-6).<br>• <b>Set 3</b>: Standard tennis score, 1-0 tiebreak, or leave blank if not played.<br>• In doubles,
+    exactly 2 players share winning score and 2 share losing score.<br>• <b>Match Type</b>: Auto-detected (Men's
+    Doubles, Women's Doubles, Mixed, or Round Robin).</div>
+
   <div id="contentArea">
     <div class="card-msg" id="loadingCard">
       <div class="spinner"></div>
@@ -228,7 +409,7 @@
 
     var urlParams = new URLSearchParams(window.location.search);
     var telegramId = urlParams.get("tid") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? String(tg.initDataUnsafe.user.id) : "");
-    var defaultApiUrl = "https://script.google.com/macros/s/AKfycbzUwY3iMk7-4qkKGhnVVJyXI9FGhuHNaoDCa8ljx7UWdhLv_Erq2-wwKIo3YKB0QIl9/exec";
+    var defaultApiUrl = "https://script.google.com/macros/s/AKfycbxAOqr0YPRorYsU7UGbCLab1sRLm8pFK6K3z3uF67U9FGOGbmfP-U22QdidGKU5RnBg/exec";
     var scriptUrl = urlParams.get("api") || defaultApiUrl;
     var match = null;
     var selectedBallPlayerTid = null;
@@ -254,7 +435,7 @@
 
         if (scoresWithIdx.length === 4) {
           var scoreGroups = {};
-          scoresWithIdx.forEach(function(item) {
+          scoresWithIdx.forEach(function (item) {
             if (!scoreGroups[item.score]) scoreGroups[item.score] = [];
             scoreGroups[item.score].push(item.idx);
           });
@@ -280,7 +461,7 @@
 
       var maleCount = 0;
       var femaleCount = 0;
-      players.forEach(function(p) {
+      players.forEach(function (p) {
         var g = String(p.gender || "").trim().toUpperCase();
         if (g === "M" || g === "MALE" || g === "MEN" || g === "MAN" || g === "BOY") {
           maleCount++;
@@ -302,18 +483,18 @@
         method: "POST",
         body: JSON.stringify({ action: "scores_lookup", telegram_id: telegramId })
       })
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        if (data && data.ok) {
-          match = data;
-          renderScorecard(data);
-        } else {
-          document.getElementById("contentArea").innerHTML = '<div class="error-card">⚠️ ' + (data ? data.error : "Could not find match records.") + '</div>';
-        }
-      })
-      .catch(function(err) {
-        document.getElementById("contentArea").innerHTML = '<div class="error-card">❌ Network error connecting to Google Sheets: ' + err.message + '</div>';
-      });
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.ok) {
+            match = data;
+            renderScorecard(data);
+          } else {
+            document.getElementById("contentArea").innerHTML = '<div class="error-card">⚠️ ' + (data ? data.error : "Could not find match records.") + '</div>';
+          }
+        })
+        .catch(function (err) {
+          document.getElementById("contentArea").innerHTML = '<div class="error-card">❌ Network error connecting to Google Sheets: ' + err.message + '</div>';
+        });
     }
 
     function renderScorecard(data) {
@@ -343,17 +524,24 @@
         '<button type="button" class="btn-save" id="saveBtn" onclick="saveScores()">💾 Save All Scores</button>' +
         '</div>' +
         '<div class="status-msg" id="statusMsg"></div>' +
-        '<div style="text-align:center; margin-top:14px;"><a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vRUN9wTO0WxjR5kQKNuFY0XkFgBCJONGrX0uJzlxhVG73phVlvGOrTNANHHOH0AnNb7_hbxHQe3Qetb/pubhtml/sheet?headers=false&gid=1928380117" target="_blank" style="color:var(--accent); font-size:12px; text-decoration:none; font-weight:600;">📊 View Live Individual Standings ↗</a></div>';
+        '<div class="standings-footer">' +
+        '<div class="standings-footer-title">🏆 Live Standings & Leaderboards</div>' +
+        '<div class="standings-links">' +
+        '<a href="https://docs.google.com/spreadsheets/d/1L9EWle1MesjFcvIi27QZt0lJep_a6zp_R8X5Zp4pFjc/htmlview?gid=1928380117" target="_blank" class="standings-pill">👤 Individual</a>' +
+        '<a href="https://docs.google.com/spreadsheets/d/1L9EWle1MesjFcvIi27QZt0lJep_a6zp_R8X5Zp4pFjc/htmlview?gid=982176931" target="_blank" class="standings-pill">🎾 Men\'s Doubles</a>' +
+        '<a href="https://docs.google.com/spreadsheets/d/1L9EWle1MesjFcvIi27QZt0lJep_a6zp_R8X5Zp4pFjc/htmlview?gid=162564080" target="_blank" class="standings-pill">🔀 Mixed Doubles</a>' +
+        '</div>' +
+        '</div>';
 
       document.getElementById("contentArea").innerHTML = html;
 
       var tbody = document.getElementById("playerTableBody");
-      data.players.forEach(function(p, idx) {
+      data.players.forEach(function (p, idx) {
         var tr = document.createElement("tr");
-        var displayName = p.nickname || p.telegramName || ("Player " + (idx+1));
+        var displayName = p.nickname || p.telegramName || ("Player " + (idx + 1));
 
         var cells = '<td class="player-name">' + displayName + '</td>';
-        [1, 2, 3].forEach(function(s) {
+        [1, 2, 3].forEach(function (s) {
           var val = (p["set" + s] != null ? p["set" + s] : "");
           cells += '<td>' +
             '<input type="number" inputmode="numeric" min="0" max="99" class="score-input" data-idx="' + idx + '" data-set="' + s + '" value="' + val + '" oninput="validateAllScores()" onclick="this.select()">' +
@@ -364,7 +552,7 @@
       });
 
       selectedBallPlayerTid = null;
-      data.players.forEach(function(p) {
+      data.players.forEach(function (p) {
         if (p.tennisBallsOpened) {
           selectedBallPlayerTid = String(p.telegramId);
         }
@@ -379,7 +567,7 @@
       if (!container || !players) return;
       container.innerHTML = "";
 
-      players.forEach(function(p) {
+      players.forEach(function (p) {
         var tid = String(p.telegramId);
         var name = p.nickname || p.telegramName || "Player";
         var chip = document.createElement("button");
@@ -388,7 +576,7 @@
         chip.setAttribute("data-tid", tid);
         chip.setAttribute("data-name", name);
         chip.innerHTML = selectedBallPlayerTid === tid ? ("🎾 " + name + " ✓") : name;
-        chip.onclick = function() { selectBallPlayer(tid); };
+        chip.onclick = function () { selectBallPlayer(tid); };
         container.appendChild(chip);
       });
     }
@@ -411,7 +599,7 @@
       var scores = [];
       var filledCount = 0;
 
-      inputs.forEach(function(inp) {
+      inputs.forEach(function (inp) {
         var val = inp.value.trim();
         if (val !== "") {
           scores.push(parseInt(val, 10));
@@ -428,7 +616,7 @@
       }
 
       var counts = {};
-      scores.forEach(function(s) {
+      scores.forEach(function (s) {
         counts[s] = (counts[s] || 0) + 1;
       });
 
@@ -472,7 +660,7 @@
       if (match && match.players) {
         var tempPlayers = JSON.parse(JSON.stringify(match.players));
         var inputs = document.querySelectorAll(".score-input");
-        inputs.forEach(function(inp) {
+        inputs.forEach(function (inp) {
           var idx = parseInt(inp.getAttribute("data-idx"));
           var setNum = inp.getAttribute("data-set");
           var val = inp.value.trim() === "" ? null : parseInt(inp.value, 10);
@@ -483,7 +671,7 @@
       }
 
       var errors = [];
-      [1, 2, 3].forEach(function(s) {
+      [1, 2, 3].forEach(function (s) {
         var res = validateSetScores(s);
         if (!res.valid) {
           errors.push(res.msg);
@@ -510,7 +698,7 @@
 
     function clearAllScores() {
       var inputs = document.querySelectorAll(".score-input");
-      inputs.forEach(function(inp) {
+      inputs.forEach(function (inp) {
         inp.value = "";
       });
       selectedBallPlayerTid = null;
@@ -531,14 +719,14 @@
       status.innerText = "";
 
       var inputs = document.querySelectorAll(".score-input");
-      inputs.forEach(function(inp) {
+      inputs.forEach(function (inp) {
         var idx = parseInt(inp.getAttribute("data-idx"));
         var setNum = inp.getAttribute("data-set");
         var val = inp.value.trim() === "" ? null : parseInt(inp.value, 10);
         match.players[idx]["set" + setNum] = val;
       });
 
-      match.players.forEach(function(p) {
+      match.players.forEach(function (p) {
         p.tennis_balls_opened = (String(p.telegramId) === selectedBallPlayerTid);
       });
 
@@ -554,32 +742,33 @@
         method: "POST",
         body: JSON.stringify(payload)
       })
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        if (data && data.ok) {
-          status.style.color = "#84cc16";
-          status.innerText = "✅ Saved successfully!";
-          btn.innerText = "✅ Saved!";
-          if (tg && tg.sendData) {
-            try { tg.sendData(JSON.stringify(payload)); } catch(e) {}
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.ok) {
+            status.style.color = "#84cc16";
+            status.innerText = "✅ Saved successfully!";
+            btn.innerText = "✅ Saved!";
+            if (tg && tg.sendData) {
+              try { tg.sendData(JSON.stringify(payload)); } catch (e) { }
+            }
+            setTimeout(function () {
+              if (tg) tg.close();
+            }, 1200);
+          } else {
+            status.style.color = "#f87171";
+            status.innerText = "❌ " + (data ? data.error : "Failed to save");
+            btn.disabled = false;
+            btn.innerText = "💾 Save All Scores";
           }
-          setTimeout(function() {
-            if (tg) tg.close();
-          }, 1200);
-        } else {
+        })
+        .catch(function (err) {
           status.style.color = "#f87171";
-          status.innerText = "❌ " + (data ? data.error : "Failed to save");
+          status.innerText = "❌ Error: " + err.message;
           btn.disabled = false;
           btn.innerText = "💾 Save All Scores";
-        }
-      })
-      .catch(function(err) {
-        status.style.color = "#f87171";
-        status.innerText = "❌ Error: " + err.message;
-        btn.disabled = false;
-        btn.innerText = "💾 Save All Scores";
-      });
+        });
     }
   </script>
 </body>
+
 </html>
